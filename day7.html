@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Registration Form</title>
+
+<style>
+
+body{
+    font-family: Arial;
+    background:#f4f4f4;
+}
+
+.container{
+    width:350px;
+    margin:50px auto;
+    background:white;
+    padding:25px;
+    border-radius:8px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+h2{
+    text-align:center;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:6px 0;
+    border:1px solid #ccc;
+    border-radius:5px;
+}
+
+.error{
+    color:red;
+    font-size:12px;
+}
+
+.success{
+    border-color:green;
+}
+
+.strength{
+    height:6px;
+    background:#ddd;
+    border-radius:5px;
+    margin-top:4px;
+}
+
+.strength-bar{
+    height:6px;
+    width:0%;
+    border-radius:5px;
+}
+
+button{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    border:none;
+    background:#007bff;
+    color:white;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0056b3;
+}
+
+.toggle{
+    cursor:pointer;
+    font-size:12px;
+    color:blue;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Registration</h2>
+
+<form id="form">
+
+<input type="text" id="name" placeholder="Full Name">
+<div class="error" id="nameError"></div>
+
+<input type="email" id="email" placeholder="Email">
+<div class="error" id="emailError"></div>
+
+<input type="text" id="phone" placeholder="Phone Number">
+<div class="error" id="phoneError"></div>
+
+<input type="password" id="password" placeholder="Password">
+<span class="toggle" id="togglePass">Show</span>
+
+<div class="strength">
+<div class="strength-bar" id="strengthBar"></div>
+</div>
+
+<div class="error" id="passwordError"></div>
+
+<button type="submit">Register</button>
+
+</form>
+
+</div>
+
+
+<script>
+
+const form = document.getElementById("form");
+
+const nameInput = document.getElementById("name");
+const emailInput = document.getElementById("email");
+const phoneInput = document.getElementById("phone");
+const passwordInput = document.getElementById("password");
+
+const togglePass = document.getElementById("togglePass");
+const strengthBar = document.getElementById("strengthBar");
+
+
+// NAME VALIDATION
+nameInput.addEventListener("input", () => {
+
+    const nameRegex = /^[A-Za-z ]{3,}$/;
+
+    if(!nameRegex.test(nameInput.value)){
+        nameError.textContent = "Enter valid name (min 3 letters)";
+    }else{
+        nameError.textContent = "";
+    }
+
+});
+
+
+// EMAIL VALIDATION
+emailInput.addEventListener("input", () => {
+
+    const emailRegex = /^[^ ]+@[^ ]+\.[a-z]{2,3}$/;
+
+    if(!emailRegex.test(emailInput.value)){
+        emailError.textContent = "Invalid email";
+    }else{
+        emailError.textContent = "";
+    }
+
+});
+
+
+// PHONE VALIDATION
+phoneInput.addEventListener("input", () => {
+
+    const phoneRegex = /^[0-9]{10}$/;
+
+    if(!phoneRegex.test(phoneInput.value)){
+        phoneError.textContent = "Enter 10 digit phone number";
+    }else{
+        phoneError.textContent = "";
+    }
+
+});
+
+
+// PASSWORD STRENGTH
+passwordInput.addEventListener("input", () => {
+
+    const val = passwordInput.value;
+
+    let strength = 0;
+
+    if(val.length >= 6) strength++;
+    if(/[A-Z]/.test(val)) strength++;
+    if(/[0-9]/.test(val)) strength++;
+    if(/[@$!%*?&]/.test(val)) strength++;
+
+    if(strength === 1){
+        strengthBar.style.width = "25%";
+        strengthBar.style.background = "red";
+    }
+    else if(strength === 2){
+        strengthBar.style.width = "50%";
+        strengthBar.style.background = "orange";
+    }
+    else if(strength === 3){
+        strengthBar.style.width = "75%";
+        strengthBar.style.background = "yellowgreen";
+    }
+    else if(strength === 4){
+        strengthBar.style.width = "100%";
+        strengthBar.style.background = "green";
+    }
+
+});
+
+
+// SHOW HIDE PASSWORD
+togglePass.addEventListener("click", () => {
+
+    if(passwordInput.type === "password"){
+        passwordInput.type = "text";
+        togglePass.textContent = "Hide";
+    }else{
+        passwordInput.type = "password";
+        togglePass.textContent = "Show";
+    }
+
+});
+
+
+// FORM SUBMIT
+form.addEventListener("submit", function(e){
+
+    e.preventDefault();
+
+    const user = {
+        name: nameInput.value,
+        email: emailInput.value,
+        phone: phoneInput.value,
+        password: passwordInput.value
+    };
+
+    let submissions = JSON.parse(localStorage.getItem("submissions")) || [];
+
+    submissions.push(user);
+
+    localStorage.setItem("submissions", JSON.stringify(submissions));
+
+    alert("Registration saved!");
+
+    form.reset();
+    strengthBar.style.width = "0%";
+
+});
+
+</script>
+
+</body>
+</html>
